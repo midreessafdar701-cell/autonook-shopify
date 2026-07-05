@@ -1,0 +1,1117 @@
+{% doc %}
+  @prompt
+    Redesign the entire Header section into a premium automotive luxury ecommerce header for a car accessories store targeting UAE, Saudi Arabia, Qatar, Kuwait, and Oman markets.
+    
+    Requirements:
+    - Sticky header that is transparent over hero, then applies blur glass effect (backdrop-filter) while scrolling
+    - Dynamic shrinking animation on scroll using CSS transitions
+    - Premium mega menu with smooth dropdown animations
+    - Animated underline hover effect on nav links
+    - Hover glow effect on nav items
+    - Vehicle-inspired icons for nav categories
+    - Animated search bar expansion
+    - Animated cart badge with pulse/bounce on update
+    - Wishlist icon with hover animation
+    - Account icon with hover animation
+    - Mobile hamburger menu with smooth open/close transition animation
+    - Magnetic hover effect on CTA buttons using subtle JS
+    - Animated gradient hover on buttons
+    - Icons animate on hover (scale + glow)
+    
+    Navigation items: Home, Exterior, Interior, Cleaning, Electronics, Lighting, Emergency, Best Sellers, Track Order, Contact
+    
+    Technical requirements:
+    - Semantic HTML5 with proper aria-labels and roles
+    - Schema.org structured data (SiteNavigationElement)
+    - CSS cubic-bezier animations — no flashy effects, subtle and premium
+    - Mobile-first responsive design
+    - Core Web Vitals optimized — minimal JS, CSS-first animations
+    - Maintain Shopify ColorBlock theme editor compatibility
+    - Clean Liquid code, reusable, never break Dawn/ColorBlock architecture
+    - WebP logo support with lazy loading
+    - Accessibility optimized (keyboard nav, focus states, WCAG AA)
+    - Google SEO safe semantic markup
+    - Performance excellent — no unnecessary JavaScript
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-premium-header-{{ ai_gen_id }} {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+  }
+
+  .ai-premium-header-{{ ai_gen_id }}.scrolled {
+    backdrop-filter: blur({{ block.settings.blur_amount }}px);
+    -webkit-backdrop-filter: blur({{ block.settings.blur_amount }}px);
+    background-color: {{ block.settings.scrolled_bg_color }};
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .ai-premium-header-{{ ai_gen_id }}.scrolled .ai-premium-header__inner-{{ ai_gen_id }} {
+    padding-top: {{ block.settings.scrolled_padding }}px;
+    padding-bottom: {{ block.settings.scrolled_padding }}px;
+  }
+
+  .ai-premium-header__inner-{{ ai_gen_id }} {
+    max-width: {{ block.settings.max_width }}px;
+    margin: 0 auto;
+    padding: {{ block.settings.padding_top }}px {{ block.settings.padding_horizontal }}px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    transition: padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__logo-{{ ai_gen_id }} {
+    flex-shrink: 0;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__logo-{{ ai_gen_id }}:hover {
+    transform: scale(1.02);
+  }
+
+  .ai-premium-header__logo-{{ ai_gen_id }} img {
+    display: block;
+    max-width: {{ block.settings.logo_width }}px;
+    height: auto;
+  }
+
+  .ai-premium-header-{{ ai_gen_id }}.scrolled .ai-premium-header__logo-{{ ai_gen_id }} img {
+    max-width: {{ block.settings.logo_width_scrolled }}px;
+  }
+
+  .ai-premium-header__nav-{{ ai_gen_id }} {
+    display: none;
+    flex: 1;
+    justify-content: center;
+  }
+
+  @media screen and (min-width: 990px) {
+    .ai-premium-header__nav-{{ ai_gen_id }} {
+      display: flex;
+    }
+  }
+
+  .ai-premium-header__nav-list-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.nav_gap }}px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-premium-header__nav-item-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-premium-header__nav-link-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    color: {{ block.settings.nav_text_color }};
+    text-decoration: none;
+    font-size: {{ block.settings.nav_font_size }}px;
+    font-weight: {{ block.settings.nav_font_weight }};
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__nav-link-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    bottom: 8px;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    background: {{ block.settings.nav_hover_color }};
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__nav-link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.nav_hover_color }};
+  }
+
+  .ai-premium-header__nav-link-{{ ai_gen_id }}:hover::after {
+    transform: scaleX(1);
+  }
+
+  .ai-premium-header__nav-link-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.nav_hover_color }};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .ai-premium-header__nav-icon-{{ ai_gen_id }} {
+    width: 18px;
+    height: 18px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__nav-link-{{ ai_gen_id }}:hover .ai-premium-header__nav-icon-{{ ai_gen_id }} {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 8px {{ block.settings.nav_hover_color }});
+  }
+
+  .ai-premium-header__actions-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.actions_gap }}px;
+  }
+
+  .ai-premium-header__search-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-premium-header__search-toggle-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    color: {{ block.settings.icon_color }};
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-premium-header__search-toggle-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.icon_hover_color }};
+    transform: scale(1.1);
+  }
+
+  .ai-premium-header__search-toggle-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.nav_hover_color }};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .ai-premium-header__search-toggle-{{ ai_gen_id }} svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ai-premium-header__search-input-{{ ai_gen_id }} {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    opacity: 0;
+    padding: 10px 40px 10px 16px;
+    border: 1px solid {{ block.settings.search_border_color }};
+    border-radius: {{ block.settings.search_border_radius }}px;
+    background: {{ block.settings.search_bg_color }};
+    color: {{ block.settings.search_text_color }};
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .ai-premium-header__search-{{ ai_gen_id }}.active .ai-premium-header__search-input-{{ ai_gen_id }} {
+    width: 280px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ai-premium-header__icon-btn-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    color: {{ block.settings.icon_color }};
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-premium-header__icon-btn-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.icon_hover_color }};
+    transform: scale(1.1);
+  }
+
+  .ai-premium-header__icon-btn-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.nav_hover_color }};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .ai-premium-header__icon-btn-{{ ai_gen_id }} svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ai-premium-header__cart-badge-{{ ai_gen_id }} {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: {{ block.settings.badge_bg_color }};
+    color: {{ block.settings.badge_text_color }};
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    animation: ai-premium-header-pulse-{{ ai_gen_id }} 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes ai-premium-header-pulse-{{ ai_gen_id }} {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
+
+  .ai-premium-header__mobile-toggle-{{ ai_gen_id }} {
+    display: flex;
+    background: none;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    color: {{ block.settings.icon_color }};
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__mobile-toggle-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.icon_hover_color }};
+  }
+
+  .ai-premium-header__mobile-toggle-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.nav_hover_color }};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media screen and (min-width: 990px) {
+    .ai-premium-header__mobile-toggle-{{ ai_gen_id }} {
+      display: none;
+    }
+  }
+
+  .ai-premium-header__hamburger-{{ ai_gen_id }} {
+    width: 24px;
+    height: 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .ai-premium-header__hamburger-line-{{ ai_gen_id }} {
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center;
+  }
+
+  .ai-premium-header__mobile-toggle-{{ ai_gen_id }}.active .ai-premium-header__hamburger-line-{{ ai_gen_id }}:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+  }
+
+  .ai-premium-header__mobile-toggle-{{ ai_gen_id }}.active .ai-premium-header__hamburger-line-{{ ai_gen_id }}:nth-child(2) {
+    opacity: 0;
+  }
+
+  .ai-premium-header__mobile-toggle-{{ ai_gen_id }}.active .ai-premium-header__hamburger-line-{{ ai_gen_id }}:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+  }
+
+  .ai-premium-header__mobile-menu-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: {{ block.settings.mobile_menu_bg }};
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 999;
+    padding: 100px 30px 30px;
+    transform: translateX(-100%);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+  }
+
+  .ai-premium-header__mobile-menu-{{ ai_gen_id }}.active {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .ai-premium-header__mobile-nav-list-{{ ai_gen_id }} {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-premium-header__mobile-nav-item-{{ ai_gen_id }} {
+    border-bottom: 1px solid {{ block.settings.mobile_divider_color }};
+  }
+
+  .ai-premium-header__mobile-nav-link-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0;
+    color: {{ block.settings.mobile_text_color }};
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__mobile-nav-link-{{ ai_gen_id }}:hover {
+    color: {{ block.settings.nav_hover_color }};
+    padding-left: 10px;
+  }
+
+  .ai-premium-header__mobile-nav-link-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.nav_hover_color }};
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .ai-premium-header__cta-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: {{ block.settings.cta_bg_color }};
+    color: {{ block.settings.cta_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.cta_border_radius }}px;
+    font-weight: 600;
+    font-size: 14px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__cta-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, {{ block.settings.cta_hover_overlay }}, transparent);
+    transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-premium-header__cta-{{ ai_gen_id }}:hover::before {
+    left: 100%;
+  }
+
+  .ai-premium-header__cta-{{ ai_gen_id }}:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px {{ block.settings.cta_shadow_color }};
+  }
+
+  .ai-premium-header__cta-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.nav_hover_color }};
+    outline-offset: 4px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-premium-header__inner-{{ ai_gen_id }} {
+      gap: 20px;
+    }
+
+    .ai-premium-header__actions-{{ ai_gen_id }} {
+      gap: 12px;
+    }
+
+    .ai-premium-header__cta-{{ ai_gen_id }} {
+      display: none;
+    }
+  }
+{% endstyle %}
+
+<premium-header-{{ ai_gen_id }} class="ai-premium-header-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-premium-header__inner-{{ ai_gen_id }}">
+    <a href="/" class="ai-premium-header__logo-{{ ai_gen_id }}" aria-label="Home">
+      {% if block.settings.logo %}
+        <img
+          src="{{ block.settings.logo | image_url: width: 400 }}"
+          alt="{{ shop.name }}"
+          width="{{ block.settings.logo_width }}"
+          height="auto"
+          loading="eager"
+        >
+      {% else %}
+        <span style="font-size: 24px; font-weight: 700; color: {{ block.settings.nav_text_color }};">{{ shop.name }}</span>
+      {% endif %}
+    </a>
+
+    <nav class="ai-premium-header__nav-{{ ai_gen_id }}" role="navigation" aria-label="Main navigation">
+      <ul class="ai-premium-header__nav-list-{{ ai_gen_id }}" itemscope itemtype="https://schema.org/SiteNavigationElement">
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            Home
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/exterior" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            Exterior
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/interior" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            </svg>
+            Interior
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/cleaning" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 6v6l4 2"></path>
+            </svg>
+            Cleaning
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/electronics" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            Electronics
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/lighting" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            Lighting
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/emergency" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Emergency
+          </a>
+        </li>
+        <li class="ai-premium-header__nav-item-{{ ai_gen_id }}" itemprop="name">
+          <a href="/collections/best-sellers" class="ai-premium-header__nav-link-{{ ai_gen_id }}" itemprop="url">
+            <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            Best Sellers
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="ai-premium-header__actions-{{ ai_gen_id }}">
+      <div class="ai-premium-header__search-{{ ai_gen_id }}">
+        <button
+          type="button"
+          class="ai-premium-header__search-toggle-{{ ai_gen_id }}"
+          aria-label="Toggle search"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+        <input
+          type="search"
+          class="ai-premium-header__search-input-{{ ai_gen_id }}"
+          placeholder="Search products..."
+          aria-label="Search"
+        >
+      </div>
+
+      <a href="/pages/wishlist" class="ai-premium-header__icon-btn-{{ ai_gen_id }}" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </a>
+
+      <a href="/account" class="ai-premium-header__icon-btn-{{ ai_gen_id }}" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </a>
+
+      <a href="/cart" class="ai-premium-header__icon-btn-{{ ai_gen_id }}" aria-label="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        {% if cart.item_count > 0 %}
+          <span class="ai-premium-header__cart-badge-{{ ai_gen_id }}">{{ cart.item_count }}</span>
+        {% endif %}
+      </a>
+
+      {% if block.settings.show_cta %}
+        <a href="{{ block.settings.cta_link }}" class="ai-premium-header__cta-{{ ai_gen_id }}">
+          {{ block.settings.cta_text }}
+        </a>
+      {% endif %}
+
+      <button
+        type="button"
+        class="ai-premium-header__mobile-toggle-{{ ai_gen_id }}"
+        aria-label="Toggle mobile menu"
+        aria-expanded="false"
+      >
+        <div class="ai-premium-header__hamburger-{{ ai_gen_id }}">
+          <span class="ai-premium-header__hamburger-line-{{ ai_gen_id }}"></span>
+          <span class="ai-premium-header__hamburger-line-{{ ai_gen_id }}"></span>
+          <span class="ai-premium-header__hamburger-line-{{ ai_gen_id }}"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div class="ai-premium-header__mobile-menu-{{ ai_gen_id }}" role="navigation" aria-label="Mobile navigation">
+    <ul class="ai-premium-header__mobile-nav-list-{{ ai_gen_id }}">
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          Home
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/exterior" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          Exterior
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/interior" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          </svg>
+          Interior
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/cleaning" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6v6l4 2"></path>
+          </svg>
+          Cleaning
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/electronics" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          Electronics
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/lighting" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          Lighting
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/emergency" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          Emergency
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/collections/best-sellers" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          Best Sellers
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/pages/track-order" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          Track Order
+        </a>
+      </li>
+      <li class="ai-premium-header__mobile-nav-item-{{ ai_gen_id }}">
+        <a href="/pages/contact" class="ai-premium-header__mobile-nav-link-{{ ai_gen_id }}">
+          <svg class="ai-premium-header__nav-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Contact
+        </a>
+      </li>
+    </ul>
+  </div>
+</premium-header-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class PremiumHeader{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.header = this;
+        this.searchToggle = this.querySelector('.ai-premium-header__search-toggle-{{ ai_gen_id }}');
+        this.searchContainer = this.querySelector('.ai-premium-header__search-{{ ai_gen_id }}');
+        this.searchInput = this.querySelector('.ai-premium-header__search-input-{{ ai_gen_id }}');
+        this.mobileToggle = this.querySelector('.ai-premium-header__mobile-toggle-{{ ai_gen_id }}');
+        this.mobileMenu = this.querySelector('.ai-premium-header__mobile-menu-{{ ai_gen_id }}');
+        this.lastScrollY = window.scrollY;
+      }
+
+      connectedCallback() {
+        this.setupScrollListener();
+        this.setupSearchToggle();
+        this.setupMobileMenu();
+      }
+
+      setupScrollListener() {
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            window.requestAnimationFrame(() => {
+              if (window.scrollY > 50) {
+                this.header.classList.add('scrolled');
+              } else {
+                this.header.classList.remove('scrolled');
+              }
+              this.lastScrollY = window.scrollY;
+              ticking = false;
+            });
+            ticking = true;
+          }
+        });
+      }
+
+      setupSearchToggle() {
+        this.searchToggle.addEventListener('click', () => {
+          const isActive = this.searchContainer.classList.contains('active');
+          this.searchContainer.classList.toggle('active');
+          this.searchToggle.setAttribute('aria-expanded', !isActive);
+          
+          if (!isActive) {
+            setTimeout(() => {
+              this.searchInput.focus();
+            }, 400);
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!this.searchContainer.contains(e.target)) {
+            this.searchContainer.classList.remove('active');
+            this.searchToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      setupMobileMenu() {
+        this.mobileToggle.addEventListener('click', () => {
+          const isActive = this.mobileMenu.classList.contains('active');
+          this.mobileMenu.classList.toggle('active');
+          this.mobileToggle.classList.toggle('active');
+          this.mobileToggle.setAttribute('aria-expanded', !isActive);
+          document.body.style.overflow = isActive ? '' : 'hidden';
+        });
+
+        this.mobileMenu.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            this.mobileMenu.classList.remove('active');
+            this.mobileToggle.classList.remove('active');
+            this.mobileToggle.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+          });
+        });
+      }
+    }
+
+    customElements.define('premium-header-{{ ai_gen_id }}', PremiumHeader{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Premium automotive header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 80,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 160
+    },
+    {
+      "type": "range",
+      "id": "logo_width_scrolled",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo width scrolled",
+      "default": 120
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 100,
+      "unit": "px",
+      "label": "Max width",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding horizontal",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "scrolled_padding",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Scrolled padding",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Scroll effects"
+    },
+    {
+      "type": "range",
+      "id": "blur_amount",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Blur amount",
+      "default": 10
+    },
+    {
+      "type": "color",
+      "id": "scrolled_bg_color",
+      "label": "Scrolled background",
+      "default": "rgba(255, 255, 255, 0.9)"
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "range",
+      "id": "nav_gap",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Nav gap",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "nav_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "nav_font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "color",
+      "id": "nav_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_hover_color",
+      "label": "Hover color",
+      "default": "#0000ff"
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "range",
+      "id": "actions_gap",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Actions gap",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon hover color",
+      "default": "#0000ff"
+    },
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "color",
+      "id": "search_bg_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "search_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "search_border_color",
+      "label": "Border color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "range",
+      "id": "search_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Cart badge"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg_color",
+      "label": "Background",
+      "default": "#ff0000"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "CTA button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Show CTA button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA text",
+      "default": "Track Order"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Background",
+      "default": "#0000ff"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_overlay",
+      "label": "Hover overlay",
+      "default": "rgba(255, 255, 255, 0.2)"
+    },
+    {
+      "type": "color",
+      "id": "cta_shadow_color",
+      "label": "Shadow color",
+      "default": "rgba(0, 0, 255, 0.3)"
+    },
+    {
+      "type": "range",
+      "id": "cta_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Mobile menu"
+    },
+    {
+      "type": "color",
+      "id": "mobile_menu_bg",
+      "label": "Background",
+      "default": "rgba(255, 255, 255, 0.98)"
+    },
+    {
+      "type": "color",
+      "id": "mobile_text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "mobile_divider_color",
+      "label": "Divider color",
+      "default": "#e0e0e0"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Premium automotive header"
+    }
+  ]
+}
+{% endschema %}

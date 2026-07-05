@@ -1,0 +1,515 @@
+{% doc %}
+  @prompt
+    Create a premium animated announcement bar section for a luxury automotive car accessories ecommerce store targeting UAE, Saudi Arabia, Qatar, Kuwait, and Oman markets.
+    
+    Requirements:
+    - Infinite marquee/ticker auto-sliding announcements with pause on hover
+    - CSS-only animations (no JavaScript unless absolutely necessary)
+    - Gradient background with luxury glow effect (dark premium automotive feel)
+    - Animated icons inline with text
+    - Smooth cubic-bezier transitions
+    - Example messages: 🚚 Free UAE Shipping | ⭐ 30-Day Guarantee | ⚡ Fast Delivery | 🔒 Secure Checkout
+    - Mobile-first, fully responsive
+    - Theme Editor compatible with customizable settings (messages, colors, speed, background gradient)
+    - Core Web Vitals optimized (no layout shift, lazy-safe)
+    - Accessibility optimized (prefers-reduced-motion support, aria-label)
+    - Clean reusable Liquid code
+    - Sticky-ready (sits above sticky header)
+    - Premium luxury appearance with subtle glow and smooth color transitions
+    - Multiple announcement items that loop seamlessly
+    - Customizable text color, gradient start/end colors, animation speed via theme editor settings
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-announcement-bar-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      {{ block.settings.gradient_start }} 0%,
+      {{ block.settings.gradient_end }} 100%
+    );
+    z-index: 100;
+  }
+
+  .ai-announcement-bar-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, {{ block.settings.glow_intensity }}) 50%,
+      transparent
+    );
+    animation: ai-announcement-glow-{{ ai_gen_id }} {{ block.settings.glow_speed }}s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ai-announcement-glow-{{ ai_gen_id }} {
+    0% {
+      left: -100%;
+    }
+    100% {
+      left: 100%;
+    }
+  }
+
+  .ai-announcement-bar-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    min-height: {{ block.settings.bar_height }}px;
+    padding: {{ block.settings.vertical_padding }}px 0;
+  }
+
+  .ai-announcement-bar-track-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.item_spacing }}px;
+    animation: ai-announcement-scroll-{{ ai_gen_id }} {{ block.settings.scroll_speed }}s linear infinite;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-announcement-bar-track-{{ ai_gen_id }} {
+      animation: none;
+    }
+    .ai-announcement-bar-{{ ai_gen_id }}::before {
+      animation: none;
+    }
+  }
+
+  .ai-announcement-bar-{{ ai_gen_id }}:hover .ai-announcement-bar-track-{{ ai_gen_id }} {
+    animation-play-state: paused;
+  }
+
+  @keyframes ai-announcement-scroll-{{ ai_gen_id }} {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .ai-announcement-item-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.icon_text_gap }}px;
+    white-space: nowrap;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    letter-spacing: {{ block.settings.letter_spacing }}px;
+    text-transform: {{ block.settings.text_transform }};
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .ai-announcement-item-{{ ai_gen_id }}:hover {
+    opacity: {{ block.settings.hover_opacity }};
+  }
+
+  .ai-announcement-icon-{{ ai_gen_id }} {
+    font-size: {{ block.settings.icon_size }}px;
+    line-height: 1;
+    flex-shrink: 0;
+    animation: ai-announcement-icon-pulse-{{ ai_gen_id }} {{ block.settings.icon_animation_speed }}s ease-in-out infinite;
+  }
+
+  @keyframes ai-announcement-icon-pulse-{{ ai_gen_id }} {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale({{ block.settings.icon_pulse_scale }});
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-announcement-icon-{{ ai_gen_id }} {
+      animation: none;
+    }
+  }
+
+  .ai-announcement-separator-{{ ai_gen_id }} {
+    display: inline-block;
+    width: {{ block.settings.separator_size }}px;
+    height: {{ block.settings.separator_size }}px;
+    background-color: {{ block.settings.separator_color }};
+    border-radius: 50%;
+    opacity: {{ block.settings.separator_opacity }};
+    flex-shrink: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-announcement-item-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.85 }}px;
+    }
+    .ai-announcement-icon-{{ ai_gen_id }} {
+      font-size: {{ block.settings.icon_size | times: 0.85 }}px;
+    }
+    .ai-announcement-bar-wrapper-{{ ai_gen_id }} {
+      min-height: {{ block.settings.bar_height | times: 0.85 }}px;
+    }
+  }
+{% endstyle %}
+
+<div
+  class="ai-announcement-bar-{{ ai_gen_id }}"
+  role="region"
+  aria-label="Announcements"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-announcement-bar-wrapper-{{ ai_gen_id }}">
+    <div class="ai-announcement-bar-track-{{ ai_gen_id }}">
+      {% liquid
+        assign announcements = ''
+        if block.settings.announcement_1 != blank
+          assign announcements = announcements | append: block.settings.announcement_1
+        endif
+        if block.settings.announcement_2 != blank
+          if announcements != blank
+            assign announcements = announcements | append: '|||'
+          endif
+          assign announcements = announcements | append: block.settings.announcement_2
+        endif
+        if block.settings.announcement_3 != blank
+          if announcements != blank
+            assign announcements = announcements | append: '|||'
+          endif
+          assign announcements = announcements | append: block.settings.announcement_3
+        endif
+        if block.settings.announcement_4 != blank
+          if announcements != blank
+            assign announcements = announcements | append: '|||'
+          endif
+          assign announcements = announcements | append: block.settings.announcement_4
+        endif
+        if block.settings.announcement_5 != blank
+          if announcements != blank
+            assign announcements = announcements | append: '|||'
+          endif
+          assign announcements = announcements | append: block.settings.announcement_5
+        endif
+
+        assign announcement_array = announcements | split: '|||'
+      %}
+
+      {% for i in (1..2) %}
+        {% for announcement in announcement_array %}
+          <div class="ai-announcement-item-{{ ai_gen_id }}">
+            <span class="ai-announcement-icon-{{ ai_gen_id }}">{{ block.settings.icon }}</span>
+            <span>{{ announcement }}</span>
+          </div>
+          {% unless forloop.last %}
+            <span class="ai-announcement-separator-{{ ai_gen_id }}"></span>
+          {% endunless %}
+        {% endfor %}
+        {% unless forloop.last %}
+          <span class="ai-announcement-separator-{{ ai_gen_id }}"></span>
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Premium announcement bar",
+  "tag": null,
+  "class": "ai-announcement-bar-block",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Announcements"
+    },
+    {
+      "type": "text",
+      "id": "announcement_1",
+      "label": "Announcement 1",
+      "default": "Free UAE Shipping on Orders Over AED 200"
+    },
+    {
+      "type": "text",
+      "id": "announcement_2",
+      "label": "Announcement 2",
+      "default": "30-Day Money Back Guarantee"
+    },
+    {
+      "type": "text",
+      "id": "announcement_3",
+      "label": "Announcement 3",
+      "default": "Fast Delivery Across GCC"
+    },
+    {
+      "type": "text",
+      "id": "announcement_4",
+      "label": "Announcement 4",
+      "default": "Secure Checkout & Payment"
+    },
+    {
+      "type": "text",
+      "id": "announcement_5",
+      "label": "Announcement 5",
+      "default": "Premium Quality Guaranteed"
+    },
+    {
+      "type": "text",
+      "id": "icon",
+      "label": "Icon",
+      "default": "⭐",
+      "info": "Use emoji or symbol"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "gradient_start",
+      "label": "Gradient start",
+      "default": "#0a0a0a"
+    },
+    {
+      "type": "color",
+      "id": "gradient_end",
+      "label": "Gradient end",
+      "default": "#1a1a2e"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "Separator",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Letter spacing",
+      "default": 0.5
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Bar height",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "vertical_padding",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "item_spacing",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Item spacing",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "icon_text_gap",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon to text gap",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Icon"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "icon_animation_speed",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "unit": "s",
+      "label": "Icon pulse speed",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "icon_pulse_scale",
+      "min": 1,
+      "max": 1.5,
+      "step": 0.1,
+      "label": "Icon pulse scale",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Separator"
+    },
+    {
+      "type": "range",
+      "id": "separator_size",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "label": "Size",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "separator_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Opacity",
+      "default": 0.5
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "label": "Scroll speed",
+      "default": 30,
+      "info": "Lower is faster"
+    },
+    {
+      "type": "range",
+      "id": "glow_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Glow speed",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "glow_intensity",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.1,
+      "label": "Glow intensity",
+      "default": 0.1
+    },
+    {
+      "type": "range",
+      "id": "hover_opacity",
+      "min": 0.5,
+      "max": 1,
+      "step": 0.1,
+      "label": "Hover opacity",
+      "default": 0.8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Premium announcement bar"
+    }
+  ]
+}
+{% endschema %}
